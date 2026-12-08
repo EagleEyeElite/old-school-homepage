@@ -6,10 +6,13 @@
 # as uid 101 from the start and listens on 8080 — no root phase, so the
 # deployment can satisfy the `restricted` Pod Security Standard now enforced
 # on the default namespace.
-FROM nginxinc/nginx-unprivileged:stable-alpine3.21
+# 2026-12-08: off stable-alpine3.21 (Alpine 3.21 is out of support since
+# November 2026) to a versioned tag on the current stable branch, from the
+# image's current home (nginx/, not the old nginxinc/ namespace).
+FROM docker.io/nginx/nginx-unprivileged:1.30.8-alpine@sha256:6d0c064fead7c19190cfaefb10a39281936be40cf2420da36596c74b4ebd82fd
 USER root
-# Patch OS packages to the current Alpine security level (the base ships an
-# older snapshot — openssl 3.3.5 vs the repo's fixed 3.3.7-r0 for CVE-2026-31789).
+# Patch OS packages to the current Alpine security level (the base can lag
+# behind the Alpine repo's security fixes between nginx releases).
 RUN apk update && apk upgrade --no-cache
 USER 101
 COPY . /usr/share/nginx/html

@@ -1,0 +1,12 @@
+# Everything is copied into nginx's web root: keep the repo's own files out,
+# or they are served publicly (until 2026-12-08 /k8s/deployment.yaml was).
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+k8s
+package.json
+package-lock.json
+node_modules
+README.md
