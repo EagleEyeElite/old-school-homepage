@@ -4,11 +4,8 @@
   "description": "My very first homepage I build back in the 8th grade.",
   "main": "index.html",
   "scripts": {
-    "dev": "live-server"
+    "dev": "python3 -m http.server 8000"
   },
   "author": "Conrad Klaus",
-  "license": "ISC",
-  "devDependencies": {
-    "live-server": "^1.2.2"
-  }
+  "license": "ISC"
 }
