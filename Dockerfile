@@ -35,5 +35,9 @@ RUN printf '%s\n' \
   '  ~^video/        30d;' \
   '}' \
   'expires $site_expires;' > /etc/nginx/conf.d/cache.conf
+# /datenschutz without .html (2026-12-29): a path without extension is tried
+# as <path>.html too. Fails the build if the stock config changes.
+RUN sed -i 's|index  index.html index.htm;|index  index.html index.htm;\n        try_files $uri $uri.html $uri/ =404;|' /etc/nginx/conf.d/default.conf \
+ && grep -q 'try_files' /etc/nginx/conf.d/default.conf
 USER 101
 COPY . /usr/share/nginx/html
