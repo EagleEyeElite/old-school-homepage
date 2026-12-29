@@ -18,5 +18,22 @@ RUN apk update && apk upgrade --no-cache
 # which is not in the Service, so no route leads to it: the probe path
 # is never on the internet and the site's paths stay probe-free.
 RUN printf '%s\n' 'server {' '  listen 8081;' '  access_log off;' '  location = /healthz { default_type text/plain; return 200 ok; }' '  location / { return 404; }' '}' > /etc/nginx/conf.d/health.conf
+# Cache lifetimes (2026-12-29): without them Cloudflare keeps a file for its
+# default 4 hours and then asks the origin again, and once a file drops out
+# of its cache the next visitor waits for it to come up the home upload:
+# the autoplaying MP3 (3 MB) and the video (6.8 MB) on every first visit.
+# Media and images rarely change: 30 days; CSS and scripts 7 days; HTML 10
+# minutes, so an edit shows up soon. (conf.d is included in the http block.)
+RUN printf '%s\n' \
+  'map $sent_http_content_type $site_expires {' \
+  '  default         1h;' \
+  '  ~^text/html     10m;' \
+  '  ~^text/css      7d;' \
+  '  ~javascript     7d;' \
+  '  ~^image/        30d;' \
+  '  ~^audio/        30d;' \
+  '  ~^video/        30d;' \
+  '}' \
+  'expires $site_expires;' > /etc/nginx/conf.d/cache.conf
 USER 101
 COPY . /usr/share/nginx/html
